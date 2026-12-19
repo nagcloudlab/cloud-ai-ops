@@ -1,0 +1,23 @@
+# Lab 5 · step 4: only callers with a key get through
+# A template: envsubst writes kong.yml from it, with the real keys.
+_format_version: "3.0"
+
+services:
+  - name: fraud-model
+    url: http://fraud-server:8080/v2/models/fraud
+    routes:
+      - name: fraud
+        paths: [/fraud]
+        methods: [POST]
+    plugins:
+      - name: key-auth                 # check the "apikey" header
+        config:
+          key_names: [apikey]
+
+consumers:                             # who may call, each with its own key
+  - username: checkout-app
+    keyauth_credentials:
+      - key: "${CHECKOUT_KEY}"      # filled in by envsubst, never written here
+  - username: batch-job
+    keyauth_credentials:
+      - key: "${BATCH_KEY}"

@@ -1,0 +1,10 @@
+# Lab 5 · step 3: one public route to the model server
+_format_version: "3.0"
+
+services:
+  - name: fraud-model                 # where requests go
+    url: http://fraud-server:8080/v2/models/fraud
+    routes:
+      - name: fraud
+        paths: [/fraud]                # public path: /fraud/infer → /v2/models/fraud/infer
+        methods: [POST]

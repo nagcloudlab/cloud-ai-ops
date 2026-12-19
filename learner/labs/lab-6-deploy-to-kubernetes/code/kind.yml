@@ -1,0 +1,9 @@
+# Lab 6 · step 2: a one-node cluster; port 8000 on the VM reaches the gateway (node port 30000)
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: nbank
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30000
+        hostPort: 8000

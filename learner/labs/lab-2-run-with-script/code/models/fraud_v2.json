@@ -1,0 +1,42 @@
+{
+  "name": "nbank-fraud",
+  "version": "v2",
+  "parameters": 769,
+  "inputs": [
+    "amount",
+    "account_age_days",
+    "new_location",
+    "hour",
+    "txns_last_hour",
+    "new_payee"
+  ],
+  "output": "fraud score 0-1",
+  "threshold": 0.5,
+  "test": {
+    "recall": 0.927,
+    "precision": 0.759,
+    "caught": 101,
+    "missed": 8,
+    "false_alarms": 32
+  },
+  "training": {
+    "epochs": 60,
+    "batch": 512,
+    "learning_rate": 0.01,
+    "seed": 0
+  },
+  "framework": {
+    "torch": "2.8.0",
+    "onnx": "1.19.1",
+    "opset": 18
+  },
+  "trained_on": {
+    "file": "data/train.csv",
+    "sha256": "1eec69a10c18b8e02261a52c242fb0916d5bc03e018638d47d21578ce01c5284"
+  },
+  "tested_on": {
+    "file": "data/test.csv",
+    "sha256": "14519443c960504bef42456f336c658c2a141a00e9266217385d61681b58d97c"
+  },
+  "model_sha256": "1f1ee99d2656ed02f4d641f2702970377ef16031726f37f8f132385ffcda564e"
+}

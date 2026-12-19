@@ -1,0 +1,22 @@
+# Day 4 · Generative AI with a local LLM (Ollama + LangChain)
+#
+# 1. Ollama must be running, with these models pulled once:
+#      ollama pull llama3.2           # chat and agent model, examples 1–5 (~2 GB)
+#      ollama pull nomic-embed-text   # embedding model, examples 4–5 (~274 MB)
+#
+# 2. Python environment (inside this folder):
+#      python3 -m venv .venv
+#      source .venv/bin/activate          # Windows: .venv\Scripts\activate
+#      pip install -r requirements.txt
+#
+# 3. Run the examples in order:
+#      python 1_simple_conversation.py    two questions, no memory
+#      python 2_context_conversation.py   history = memory, the context window grows
+#      python 3_without_rag.py            the model does not know NBank's policies
+#      python 4_with_rag.py               chunk → embed → retrieve → answer
+#      python 5_with_agent.py             tools in a loop: block Priya's card
+
+langchain-core>=0.3,<2           # messages, tools, in-memory vector store
+langchain-ollama>=0.3,<2         # ChatOllama + OllamaEmbeddings: LangChain's bridge to Ollama
+langchain-text-splitters>=0.3,<2 # MarkdownHeaderTextSplitter (chunking by section)
+numpy                            # needed by the in-memory vector store (similarity search)

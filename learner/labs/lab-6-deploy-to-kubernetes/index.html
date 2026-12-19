@@ -1,0 +1,315 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 6 · Deploy to Kubernetes</title><style>
+:root{--navy:#0C4A6E;--ink:#0F2A3D;--muted:#52687A;--line:#DCE6EF;--pale:#E0EFF8;--sky:#F2F8FC;--bg:#F5F8FB;
+--ok:#0F766E;--okbg:#EAF7F3;--warn:#B45309;--warnbg:#FFF6E8;--term:#0E1E2C;--scale:1}
+*{box-sizing:border-box}html{font-size:calc(22px * var(--scale));scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+a{color:var(--navy)}
+code{font-family:"JetBrains Mono","SFMono-Regular",Menlo,Consolas,monospace}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:#ffffffee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1680px;margin:auto;height:62px;display:flex;align-items:center;gap:18px;padding:0 28px}
+.brand{font-weight:800;color:var(--navy);font-size:.78rem;white-space:nowrap;letter-spacing:.01em}
+.series{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.series a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--muted);font-size:.66rem;padding:6px 11px 6px 6px;border-radius:999px;white-space:nowrap}
+.series a i{font-style:normal;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.6rem;font-weight:700;background:#fff}
+.series a:hover{background:var(--sky)}
+.series a.now{background:var(--pale);color:var(--ink);font-weight:700}.series a.now i{border-color:var(--navy);color:var(--navy)}
+.size{display:flex;gap:6px}.size button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:.68rem;color:var(--navy);cursor:pointer}
+/* hero */
+.hero{background:linear-gradient(180deg,#E4F0F9 0%,#F5F8FB 100%);border-bottom:1px solid var(--line)}
+.hero .in{max-width:1680px;margin:auto;padding:48px 28px 36px}
+.kicker{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ok);font-weight:800}
+h1{font-size:3.1rem;line-height:1.05;margin:12px 0 16px;letter-spacing:-.035em}
+.lead{font-size:1.15rem;color:var(--muted);margin:0 0 22px;max-width:820px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:.72rem;color:var(--muted)}
+.build{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 26px;box-shadow:0 10px 30px #0c4a6e14}
+.build h4{margin:0 0 10px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.build .row{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:.82rem}
+.build .row:first-of-type{border-top:0}
+.build .row b{flex:none;width:86px;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--navy)}
+/* layout */
+.wrap{max-width:1680px;margin:auto;padding:34px 28px 80px}
+.glance{display:flex;flex-wrap:wrap;gap:10px 34px;margin:6px 0 20px;font-size:.86rem}
+.glance b{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-right:8px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.toc a{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 6px;text-decoration:none;color:var(--ink);font-size:.7rem}
+.toc a i{font-style:normal;min-width:26px;height:26px;padding:0 4px;border-radius:999px;background:var(--pale);color:var(--navy);display:grid;place-items:center;font-size:.6rem;font-weight:800}
+.toc a.done i{background:var(--okbg);color:var(--ok)}
+.toc a:hover{border-color:var(--navy)}
+#pg{font-size:.66rem;color:var(--muted);white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;align-items:start;margin-top:6px}
+.two .r .term:first-child{margin-top:0}
+.one{max-width:1180px}
+html.present .one{max-width:1320px}
+/* sections */
+section{background:#fff;border:1px solid var(--line);border-radius:22px;padding:44px 52px 40px;margin-bottom:28px;scroll-margin-top:86px;box-shadow:0 1px 3px #0c4a6e0a}
+.sh{display:flex;gap:20px;align-items:center}
+.badge{flex:none;width:60px;height:60px;border-radius:17px;background:var(--pale);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:1.35rem}
+.badge.c{background:#fff;border:2px solid var(--pale);font-size:1rem}
+.sh .kick{font-size:.66rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--ok)}
+h2{font-size:1.8rem;line-height:1.15;margin:3px 0 0;letter-spacing:-.025em}
+.goal{font-size:1.08rem;color:var(--muted);margin:18px 0 24px;max-width:1240px}
+h3{font-size:1.05rem;margin:28px 0 10px;color:var(--navy)}
+p{margin:10px 0 14px}
+p code,li code,td code,.note code,.goal code,.build code{font-size:.84em;background:var(--sky);border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--navy)}
+/* key points */
+.pts{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}
+.pts li{position:relative;padding:12px 18px 12px 46px;background:var(--sky);border-radius:12px;font-size:.95rem}
+.pts li::before{content:"";position:absolute;left:19px;top:21px;width:10px;height:10px;border-radius:50%;background:var(--navy)}
+/* terminal */
+.term{background:var(--term);border-radius:16px;margin:18px 0 22px;overflow:hidden;box-shadow:0 10px 28px #0c4a6e26}
+.term .bar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#16293A;color:#A9C0D2;font-size:.66rem}
+.term .dots{display:flex;gap:6px}.term .dots span{width:11px;height:11px;border-radius:50%;background:#34506A}
+.term .lab{flex:1}
+.term .bar button{background:#22394D;border:1px solid #3E5C76;color:#E3EEF6;border-radius:7px;font:inherit;font-size:.64rem;padding:4px 12px;cursor:pointer}
+.term pre{margin:0;padding:18px 22px;color:#E8F1F8;font-size:.8rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .p{color:#5EEAD4;user-select:none}.term .c{color:#7E9AB0}
+.term .out{position:relative;background:#0A1723;color:#BFE6D3;border-top:1px solid #213649}
+.term .out::before{content:"OUTPUT";position:absolute;right:16px;top:10px;font-family:Inter,Arial,sans-serif;font-size:.55rem;letter-spacing:.12em;color:#5F7F96}
+.term.file pre.code{max-height:470px;counter-reset:ln}
+.term.file.open pre.code{max-height:none}
+.term.file pre.code .l{counter-increment:ln}
+.term.file pre.code{white-space:pre-wrap;overflow-wrap:anywhere}
+.term.file pre.code .l{display:block;position:relative;padding-left:3.4em}
+.term.file pre.code .l::before{content:counter(ln);position:absolute;left:0;width:2.4em;text-align:right;color:#4C6A82;user-select:none}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.stat{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:#fff}
+.stat b{display:block;font-size:1.7rem;overflow-wrap:anywhere;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.stat span{font-size:.72rem;color:var(--muted)}
+.stat.hi{background:var(--pale);border-color:#B6D6EA}.stat.hi b{color:var(--navy)}
+/* notes */
+.note{display:flex;gap:14px;align-items:flex-start;border-radius:14px;padding:14px 18px;margin:18px 0;font-size:.9rem;background:var(--sky);border:1px solid var(--line)}
+.note b.t{flex:none;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:7px;background:#fff;border:1px solid var(--line);color:var(--navy);margin-top:2px}
+.note.ops{background:#F3F5F8}.note.ops b.t{color:#334155}
+.note.warn{background:var(--warnbg);border-color:#F3DDBA}.note.warn b.t{color:var(--warn);border-color:#F3DDBA}
+.note.ok{background:var(--okbg);border-color:#C9E6DC}.note.ok b.t{color:var(--ok);border-color:#C9E6DC}
+/* figures and tables */
+.fig{margin:22px 0;padding:24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#FCFEFF,#F2F8FC)}
+.fig .ft{font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;font-weight:700}
+.fig svg{width:100%;height:auto;display:block}
+.fig svg text{font-family:Inter,-apple-system,"Segoe UI",Arial,sans-serif;fill:#0F2A3D}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.88rem;margin:18px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{background:var(--sky);color:var(--navy);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 20px;background:#FBFDFF;font-size:.88rem}
+.card h4{margin:0 0 6px;color:var(--navy);font-size:.9rem}
+.card ul{margin:0;padding-left:1.1em}.card li{margin:4px 0}
+.deep{margin:20px 0;border:1.5px solid #CBD5E1;border-radius:16px;background:#F8FAFC;padding:16px 20px 8px}
+.deep h4{margin:0 0 6px;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;color:#334155;display:flex;align-items:center;gap:10px}
+.deep ul{margin:0;padding:0;list-style:none}
+.deep li{padding:9px 0 9px 22px;border-top:1px solid #E2E8F0;position:relative;font-size:.9rem}
+.deep li:first-child{border-top:0}
+.deep li::before{content:"";position:absolute;left:2px;top:19px;width:8px;height:8px;border-radius:2px;background:#334155}
+/* present mode: one section per screen, for teaching from the page */
+#pres{border:1px solid var(--navy);background:var(--pale);color:var(--navy);border-radius:8px;padding:5px 12px;font:inherit;font-size:.66rem;font-weight:700;cursor:pointer}
+html.present{font-size:calc(24px * var(--scale))}
+html.present .top,html.present .hero,html.present footer{display:none}
+html.present .wrap{max-width:none;padding:22px 34px 90px}
+html.present section{display:none;margin:0;min-height:calc(100vh - 110px)}
+html.present section.cur{display:block}
+#pbar{display:none;position:fixed;right:22px;bottom:18px;z-index:30;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 8px;box-shadow:0 6px 20px #0c4a6e26;font-size:.62rem;color:var(--muted)}
+html.present #pbar{display:flex}
+#pbar button{border:1px solid var(--line);background:#fff;border-radius:999px;width:34px;height:34px;font:inherit;font-size:.8rem;color:var(--navy);cursor:pointer}
+#pbar #pn{min-width:62px;text-align:center;font-weight:700;color:var(--ink)}
+/* checkpoint, quiz, next */
+.check{display:flex;gap:14px;align-items:center;background:var(--okbg);border:1px dashed #8CCFB9;border-radius:14px;padding:13px 18px;margin-top:26px;cursor:pointer;font-size:.88rem;color:#1F5C46}
+.check input{width:24px;height:24px;accent-color:var(--ok);flex:none;margin:0}
+.tree{font-family:"SFMono-Regular",Menlo,monospace;font-size:.78rem;background:var(--sky);border:1px solid var(--line);border-radius:14px;padding:18px 22px;white-space:pre;line-height:1.75;overflow-x:auto}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:10px 0;background:#FBFDFF;font-size:.9rem}
+summary{cursor:pointer;font-weight:700;color:var(--navy)}
+details p{margin:10px 0 2px}
+.next{display:flex;justify-content:space-between;align-items:center;gap:20px;background:var(--pale);border:1.5px solid #B6D6EA;border-radius:18px;padding:22px 26px;margin-top:22px}
+.next a{background:#fff;border:1.5px solid var(--navy);border-radius:12px;padding:10px 20px;text-decoration:none;font-weight:700;white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:.68rem;padding:0 0 40px}
+/* lab list: a column on the right; a menu in the top bar when the screen is narrow */
+.grow{flex:1}
+.rail{position:fixed;top:62px;right:0;bottom:0;width:236px;padding:26px 16px;border-left:1px solid var(--line);background:#fff;overflow-y:auto;z-index:15}
+.rail-h{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--navy);font-weight:800;margin:0 0 12px 8px}
+.rail .series{flex-direction:column;gap:4px;overflow:visible}
+.rail .series a{white-space:normal;padding:8px 10px 8px 6px;border-radius:12px}
+.hero .in,.wrap{padding-right:264px}
+.labmenu{display:none;position:relative;border:0;background:none;padding:0;margin:0;box-shadow:none}
+.labmenu summary{cursor:pointer;list-style:none;font-size:.66rem;font-weight:700;color:var(--navy);border:1px solid var(--line);border-radius:8px;padding:5px 12px}
+.labmenu summary::-webkit-details-marker{display:none}
+.labmenu nav{position:absolute;top:40px;left:0;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px #0c4a6e1f;padding:8px;display:flex;flex-direction:column;min-width:240px}
+.labmenu nav a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--muted);font-size:.66rem;padding:7px 10px;border-radius:10px}
+.labmenu nav a i{font-style:normal;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.6rem;font-weight:700}
+.labmenu nav a.now{background:var(--pale);color:var(--ink);font-weight:700}
+@media(max-width:1100px){.rail{display:none}.hero .in,.wrap{padding-right:28px}.labmenu{display:block}}
+html.present .rail{display:none}
+@media print{.rail,.labmenu{display:none}.hero .in,.wrap{padding-right:28px}}
+@media(max-width:1200px){.two{grid-template-columns:1fr;gap:10px}}
+@media(max-width:760px){section{padding:26px 22px}h1{font-size:2.3rem}.cols{grid-template-columns:1fr}.brand{display:none}}
+@media print{.top,.term .bar button,.size{display:none}section{break-inside:avoid-page;box-shadow:none}.term.file pre.code{max-height:none}}
+</style></head>
+<body data-lab="6-">
+<div class="top"><div class="in"><div class="brand">Cloud &amp; AI Ops · Labs</div><details class="labmenu"><summary>All labs</summary><nav><a href="../lab-0-run-llms/index.html" class=""><i>0</i>Warm-up: LLMs</a><a href="../lab-1-build-model/index.html" class=""><i>1</i>Build model</a><a href="../lab-2-run-with-script/index.html" class=""><i>2</i>Run with script</a><a href="../lab-3-serve-with-fastapi/index.html" class=""><i>3</i>Run as API</a><a href="../lab-4-use-model-server/index.html" class=""><i>4</i>Model server</a><a href="../lab-5-add-gateway/index.html" class=""><i>5</i>Model gateway</a><a href="../lab-6-deploy-to-kubernetes/index.html" class="now"><i>6</i>Kubernetes</a></nav></details><span class="grow"></span>
+<span id="pg"></span><button id="pres" title="Present one step at a time (P)">Present</button><div class="size"><button id="zm" title="Smaller text">A−</button><button id="zp" title="Bigger text">A+</button></div></div></div>
+<header class="hero"><div class="in"><div class="kicker">Lab 6</div><h1>Deploy to Kubernetes</h1><p class="lead">Run the model server and the gateway on a local Kubernetes cluster: self-healing, scaling, a rolling update with zero failed calls, and a one-command rollback.</p>
+<div class="glance"><span><b>Build</b>kind cluster: gateway → 2–3 model server pods</span><span><b>Result</b>self-healing, scale, 0 failed calls, undo</span><span><b>Project</b>the same <code>nbank-fraud</code> folder</span><span><b>You learn</b>pods, Deployments, Services, probes, Secrets, rollouts</span></div><div class="chips"><span>90 minutes</span><span>Ubuntu VM</span><span>CPU only</span><span>kind · kubectl · Kong · OpenVINO Model Server</span></div></div></header>
+<aside class="rail"><div class="rail-h">Labs</div><nav class="series"><a href="../lab-0-run-llms/index.html" class=""><i>0</i>Warm-up: LLMs</a><a href="../lab-1-build-model/index.html" class=""><i>1</i>Build model</a><a href="../lab-2-run-with-script/index.html" class=""><i>2</i>Run with script</a><a href="../lab-3-serve-with-fastapi/index.html" class=""><i>3</i>Run as API</a><a href="../lab-4-use-model-server/index.html" class=""><i>4</i>Model server</a><a href="../lab-5-add-gateway/index.html" class=""><i>5</i>Model gateway</a><a href="../lab-6-deploy-to-kubernetes/index.html" class="now"><i>6</i>Kubernetes</a></nav></aside>
+<main class="wrap"><section id="fit"><div class="sh"><div class="badge c">◎</div><div><div class="kick">The big picture</div><h2>Let the cluster run it</h2></div></div><p class="goal">Lab 5 ran on one VM with hand-typed <code>docker</code> commands. Kubernetes takes the same images and keeps them running: it restarts what crashes, adds copies on demand, and swaps versions without downtime.</p><div class="one"><div class="fig"><div class="ft">What runs in this lab</div><svg viewBox="0 0 1172 100" role="img"><rect x="2" y="2" width="250" height="96" rx="14" style="fill:#FFFFFF;stroke:#B9CCDC;stroke-width:1.8"/><text x="127.0" y="44.0" text-anchor="middle" font-size="20">Your VM :8000</text><text x="127.0" y="70.0" text-anchor="middle" font-size="15" style="fill:#52687A">kind maps the port</text><line x1="256" y1="50.0" x2="296" y2="50.0" style="stroke:#0C4A6E;stroke-width:2.2"/><path d="M304 50.0 l-11 -6 v12 z" style="fill:#0C4A6E"/><rect x="308" y="2" width="250" height="96" rx="14" style="fill:#FFFFFF;stroke:#B9CCDC;stroke-width:1.8"/><text x="433.0" y="44.0" text-anchor="middle" font-size="20">Service gateway</text><text x="433.0" y="70.0" text-anchor="middle" font-size="15" style="fill:#52687A">node port 30000</text><line x1="562" y1="50.0" x2="602" y2="50.0" style="stroke:#0C4A6E;stroke-width:2.2"/><path d="M610 50.0 l-11 -6 v12 z" style="fill:#0C4A6E"/><rect x="614" y="2" width="250" height="96" rx="14" style="fill:#FFFFFF;stroke:#B9CCDC;stroke-width:1.8"/><text x="739.0" y="44.0" text-anchor="middle" font-size="20">Pod · Kong</text><text x="739.0" y="70.0" text-anchor="middle" font-size="15" style="fill:#52687A">keys, limits</text><line x1="868" y1="50.0" x2="908" y2="50.0" style="stroke:#0C4A6E;stroke-width:2.2"/><path d="M916 50.0 l-11 -6 v12 z" style="fill:#0C4A6E"/><rect x="920" y="2" width="250" height="96" rx="14" style="fill:#E0EFF8;stroke:#0C4A6E;stroke-width:3"/><text x="1045.0" y="44.0" text-anchor="middle" font-size="20">Service fraud-server</text><text x="1045.0" y="70.0" text-anchor="middle" font-size="15" style="fill:#52687A">2–3 pods, load-balanced</text></svg></div>
+<div class="stats"><div class="stat"><b>2 → 3</b><span>copies, one command</span></div><div class="stat hi"><b>0</b><span>failed calls during an update</span></div><div class="stat"><b>1</b><span>command to roll back</span></div></div>
+<table><thead><tr><th>Question</th><th>Lab 5 · docker</th><th>Lab 6 · Kubernetes</th></tr></thead><tbody><tr><td>A container crashes?</td><td>it stays down until someone notices</td><td>a new pod starts in seconds</td></tr><tr><td>More traffic?</td><td>start more containers by hand</td><td><code>kubectl scale --replicas=3</code></td></tr><tr><td>New image?</td><td>stop old, start new: a gap</td><td>rolling update: new pods first, old ones after</td></tr><tr><td>Bad image?</td><td>rebuild or re-run the old one</td><td><code>kubectl rollout undo</code></td></tr><tr><td>Where is the setup written?</td><td>in your shell history</td><td>in YAML files you can review and version</td></tr></tbody></table></div></section><section id="ready"><div class="sh"><div class="badge">0</div><div><div class="kick">Step 0</div><h2>Get ready</h2></div></div><p class="goal">Work in your <code>nbank-fraud</code> folder. Remove Lab 5's containers: from now on Kubernetes runs them.</p><div class="one"><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 1 · you did Lab 5</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>cd nbank-fraud
+<span class="p">$ </span>source .venv/bin/activate &amp;&amp; source keys.env
+<span class="p">$ </span>docker rm -f gateway fraud-server fraud-canary
+<span class="p">$ </span>docker network rm nbank
+<span class="p">$ </span>docker image ls | grep -E &quot;nbank-fraud-server|kong&quot;</code></pre><pre class="out"><code>nbank-fraud-server:1.1   ...   901MB   239MB
+nbank-fraud-server:1.0   ...   901MB   239MB
+kong:3.9.5               ...   ...     ...</code></pre></div>
+<div class="note warn"><b class="t">Starting fresh?</b><div>do Lab 5 Step 0 and Step 4 (keys) and Step 6 (build image 1.1) first, then copy this lab's files from <code>../cloud-ai-ops/learner/labs/lab-6-deploy-to-kubernetes/code/</code>.</div></div>
+<ul class="pts"><li><b>You need:</b> the two images, <code>keys.env</code> and <code>gateway/kong.template.yml</code> from Lab 5.</li></ul><label class="check"><input type="checkbox" data-s="ready"><span><b>Checkpoint:</b> <code>docker ps</code> shows nothing from Lab 5; the three images are listed.</span></label></div></section><section id="install"><div class="sh"><div class="badge">1</div><div><div class="kick">Step 1</div><h2>Install kind and kubectl</h2></div></div><p class="goal"><b>kind</b> runs a whole Kubernetes cluster inside Docker containers, ideal for one VM. <b>kubectl</b> is the command you use to talk to any cluster.</p><div class="one"><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 1 · two downloads, ~70 MB</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>curl -Lo kind https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64
+<span class="p">$ </span>curl -LO https://dl.k8s.io/release/v1.37.1/bin/linux/amd64/kubectl
+<span class="p">$ </span>chmod +x kind kubectl &amp;&amp; sudo mv kind kubectl /usr/local/bin/
+<span class="p">$ </span>kind version &amp;&amp; kubectl version --client</code></pre><pre class="out"><code>kind v0.33.0 go1.26.7 linux/amd64
+Client Version: v1.37.1</code></pre></div>
+<table><thead><tr><th>Tool</th><th>What it is</th><th>In a real bank</th></tr></thead><tbody><tr><td><b>kind</b></td><td>Kubernetes in Docker: a practice cluster on one machine</td><td>replaced by a managed cluster: EKS, AKS, GKE, OpenShift</td></tr><tr><td><b>kubectl</b></td><td>the client: <code>get</code>, <code>apply</code>, <code>logs</code>, <code>scale</code>…</td><td>exactly the same tool and commands</td></tr></tbody></table>
+<ul class="pts"><li><b>Everything after this step works the same on a real cluster.</b> Only Steps 2–3 (create cluster, load images) are kind-specific.</li></ul><label class="check"><input type="checkbox" data-s="install"><span><b>Checkpoint:</b> Both version commands print a version.</span></label></div></section><section id="cluster"><div class="sh"><div class="badge">2</div><div><div class="kick">Step 2</div><h2>Create the cluster</h2></div></div><p class="goal">One node is enough. Create <code>kind.yml</code>: it also connects port 8000 on your VM to the cluster.</p><div class="one"><div class="term file"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">kind.yml · YAML · 9 lines</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="l"><span class="c"># Lab 6 · step 2: a one-node cluster; port 8000 on the VM reaches the gateway (node port 30000)</span></span><span class="l">kind: Cluster</span><span class="l">apiVersion: kind.x-k8s.io/v1alpha4</span><span class="l">name: nbank</span><span class="l">nodes:</span><span class="l">  - role: control-plane</span><span class="l">    extraPortMappings:</span><span class="l">      - containerPort: 30000</span><span class="l">        hostPort: 8000</span></code></pre></div><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 1 · first time downloads the node image, ~400 MB</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>kind create cluster --config kind.yml
+<span class="p">$ </span>kubectl get nodes</code></pre><pre class="out"><code>Creating cluster &quot;nbank&quot; ...
+ ✓ Ensuring node image (kindest/node:v1.37.0)
+ ✓ Preparing nodes
+ ✓ Writing configuration
+ ✓ Starting control-plane
+ ✓ Installing CNI
+ ✓ Installing StorageClass
+Set kubectl context to &quot;kind-nbank&quot;
+NAME                  STATUS   ROLES           AGE   VERSION
+nbank-control-plane   Ready    control-plane   30s   v1.37.0</code></pre></div>
+<ul class="pts"><li><b>The node is a container:</b> <code>docker ps</code> shows <code>nbank-control-plane</code>. Inside it runs a full Kubernetes.</li><li><b>NotReady for a few seconds is normal</b> while the network starts.</li></ul><label class="check"><input type="checkbox" data-s="cluster"><span><b>Checkpoint:</b> <code>kubectl get nodes</code> shows one node, <code>Ready</code>.</span></label></div></section><section id="load"><div class="sh"><div class="badge">3</div><div><div class="kick">Step 3</div><h2>Give the cluster our images</h2></div></div><p class="goal">The cluster has its own image store. In a bank, it pulls from a registry; here we copy the images in.</p><div class="one"><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 1</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>docker save --platform linux/amd64 -o images.tar kong:3.9.5 nbank-fraud-server:1.0 nbank-fraud-server:1.1
+<span class="p">$ </span>kind load image-archive images.tar --name nbank
+<span class="p">$ </span>docker exec nbank-control-plane crictl images | grep -E &quot;nbank|kong&quot;</code></pre><pre class="out"><code>docker.io/library/kong                 3.9.5   192ce517ab566   119MB
+docker.io/library/nbank-fraud-server   1.0     71770bde7007d   239MB
+docker.io/library/nbank-fraud-server   1.1     ad2e6a69d94b4   239MB</code></pre></div>
+<ul class="pts"><li><b>Why not just <code>kind load docker-image</code>?</b> With Docker 29 it can fail on multi-platform images (<code>content digest … not found</code>). Saving one platform to a file always works.</li><li><b>In a real bank:</b> images go to a private registry (Harbor, ECR, ACR, Artifactory), scanned and signed, and the cluster pulls them.</li></ul><div class="deep"><h4>In production</h4><ul><li><b>Pin images by digest in production</b> (<code>image@sha256:…</code>): a tag like <code>1.0</code> can be overwritten, a digest cannot.</li></ul></div><label class="check"><input type="checkbox" data-s="load"><span><b>Checkpoint:</b> All three images are listed inside the node.</span></label></div></section><section id="deploy"><div class="sh"><div class="badge">4</div><div><div class="kick">Step 4</div><h2>Run the model server: Deployment + Service</h2></div></div><p class="goal">A <b>Deployment</b> says “keep 2 copies of this image running”. A <b>Service</b> gives them one stable name. Create <code>k8s/fraud-server.yml</code>:</p><div class="one"><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 1</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>mkdir k8s</code></pre></div><div class="term file"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">k8s/fraud-server.yml · YAML · 41 lines</span><button type="button" class="ex">Expand</button><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="l"><span class="c"># Lab 6 · step 4: the model server, 2 copies, plus a stable name to reach them</span></span><span class="l">apiVersion: apps/v1</span><span class="l">kind: Deployment</span><span class="l">metadata:</span><span class="l">  name: fraud-server</span><span class="l">spec:</span><span class="l">  replicas: 2                              # Kubernetes keeps 2 running, always</span><span class="l">  selector:</span><span class="l">    matchLabels: {app: fraud-server}</span><span class="l">  template:</span><span class="l">    metadata:</span><span class="l">      labels: {app: fraud-server}</span><span class="l">    spec:</span><span class="l">      containers:</span><span class="l">        - name: model-server</span><span class="l">          image: nbank-fraud-server:1.0</span><span class="l">          imagePullPolicy: IfNotPresent     # use the image we loaded, do not download</span><span class="l">          ports:</span><span class="l">            - containerPort: 8080</span><span class="l">          readinessProbe:                   # send traffic only when the model is loaded</span><span class="l">            httpGet: {path: /v2/health/ready, port: 8080}</span><span class="l">            periodSeconds: 2</span><span class="l">          livenessProbe:                    # restart the container if it stops answering</span><span class="l">            httpGet: {path: /v2/health/live, port: 8080}</span><span class="l">            initialDelaySeconds: 20</span><span class="l">            periodSeconds: 10</span><span class="l">          lifecycle:</span><span class="l">            preStop:                        # on shutdown, keep serving 5 s while traffic moves away</span><span class="l">              sleep: {seconds: 5}</span><span class="l">          resources:</span><span class="l">            requests: {cpu: 250m, memory: 128Mi}   # what the scheduler reserves</span><span class="l">            limits: {cpu: &quot;1&quot;, memory: 512Mi}      # the most it may use</span><span class="l">---</span><span class="l">apiVersion: v1</span><span class="l">kind: Service</span><span class="l">metadata:</span><span class="l">  name: fraud-server                        # the gateway calls http://fraud-server:8080</span><span class="l">spec:</span><span class="l">  selector: {app: fraud-server}</span><span class="l">  ports:</span><span class="l">    - port: 8080</span></code></pre></div><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 1</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>kubectl apply -f k8s/fraud-server.yml
+<span class="p">$ </span>kubectl rollout status deployment/fraud-server
+<span class="p">$ </span>kubectl get pods
+<span class="p">$ </span>kubectl get svc fraud-server</code></pre><pre class="out"><code>deployment.apps/fraud-server created
+service/fraud-server created
+Waiting for deployment &quot;fraud-server&quot; rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment &quot;fraud-server&quot; rollout to finish: 1 of 2 updated replicas are available...
+deployment &quot;fraud-server&quot; successfully rolled out
+NAME                           READY   STATUS    RESTARTS   AGE
+fraud-server-d87f8f65f-hcpzv   1/1     Running   0          3s
+fraud-server-d87f8f65f-vh9fb   1/1     Running   0          3s
+NAME           TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+fraud-server   ClusterIP   10.96.113.157   &lt;none&gt;        8080/TCP   3s</code></pre></div>
+<table><thead><tr><th>In the file</th><th>Means</th><th>Lab 4/5 equivalent</th></tr></thead><tbody><tr><td><code>replicas: 2</code></td><td>keep 2 pods running</td><td>running the container twice by hand</td></tr><tr><td><code>readinessProbe</code></td><td>no traffic until <code>/v2/health/ready</code> says yes</td><td>our <code>until curl …ready</code> loop</td></tr><tr><td><code>livenessProbe</code></td><td>restart the container if it stops answering</td><td>someone noticing and restarting it</td></tr><tr><td><code>preStop: sleep 5</code></td><td>on shutdown keep serving 5 s while traffic moves away</td><td>—</td></tr><tr><td><code>resources</code></td><td>reserve 0.25 CPU / 128 Mi, cap at 1 CPU / 512 Mi</td><td>nothing: one container could take the VM</td></tr><tr><td><code>Service fraud-server</code></td><td>one name, load-balanced over the ready pods</td><td>the Docker network name</td></tr></tbody></table><div class="deep"><h4>In production</h4><ul><li><b>Requests decide placement, limits decide throttling.</b> Set requests from measured use; a CPU limit that is too low shows up as p99 spikes, not errors.</li><li><b>Readiness and liveness must differ:</b> a liveness probe that fails while the model loads restarts the pod forever (CrashLoopBackOff).</li></ul></div><label class="check"><input type="checkbox" data-s="deploy"><span><b>Checkpoint:</b> Two pods show <code>1/1 Running</code>.</span></label></div></section><section id="heal"><div class="sh"><div class="badge">5</div><div><div class="kick">Step 5</div><h2>Self-healing: delete a pod</h2></div></div><p class="goal">Kill one copy on purpose and watch the Deployment replace it.</p><div class="one"><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 1</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>kubectl delete pod fraud-server-d87f8f65f-hcpzv      # use a name from your list
+<span class="p">$ </span>kubectl get pods
+<span class="p">$ </span>sleep 6 &amp;&amp; kubectl get pods</code></pre><pre class="out"><code>pod &quot;fraud-server-d87f8f65f-hcpzv&quot; deleted from default namespace
+NAME                           READY   STATUS    RESTARTS   AGE
+fraud-server-d87f8f65f-5vd4x   0/1     Running   0          1s
+fraud-server-d87f8f65f-vh9fb   1/1     Running   0          12s
+NAME                           READY   STATUS    RESTARTS   AGE
+fraud-server-d87f8f65f-5vd4x   1/1     Running   0          7s
+fraud-server-d87f8f65f-vh9fb   1/1     Running   0          18s</code></pre></div>
+<ul class="pts"><li><b>A new pod appeared within a second</b>: the Deployment wants 2, saw 1, and fixed it.</li><li><b><code>0/1</code> = running but not ready:</b> the model is loading, so the Service does not send it traffic yet. That is the readiness probe at work.</li></ul><div class="deep"><h4>In production</h4><ul><li><b>Watch restarts, not only “Running”:</b> a pod restarting every hour looks healthy most of the time. Alert on the restart count.</li></ul></div><label class="check"><input type="checkbox" data-s="heal"><span><b>Checkpoint:</b> After a few seconds there are again two pods, both <code>1/1</code>.</span></label></div></section><section id="gateway"><div class="sh"><div class="badge">6</div><div><div class="kick">Step 6</div><h2>The gateway, with its keys in a Secret</h2></div></div><p class="goal">Kong runs as a Deployment too. Its config (with the keys) goes into a Kubernetes <b>Secret</b>, never into the YAML. Lab 5's <code>gateway/kong.template.yml</code> is used as it is. Create <code>k8s/gateway.yml</code>:</p><div class="one"><div class="term file"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">k8s/gateway.yml · YAML · 48 lines</span><button type="button" class="ex">Expand</button><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="l"><span class="c"># Lab 6 · step 6: the gateway, its config from a Secret, reachable on node port 30000</span></span><span class="l">apiVersion: apps/v1</span><span class="l">kind: Deployment</span><span class="l">metadata:</span><span class="l">  name: gateway</span><span class="l">spec:</span><span class="l">  replicas: 1</span><span class="l">  selector:</span><span class="l">    matchLabels: {app: gateway}</span><span class="l">  template:</span><span class="l">    metadata:</span><span class="l">      labels: {app: gateway}</span><span class="l">    spec:</span><span class="l">      containers:</span><span class="l">        - name: kong</span><span class="l">          image: kong:3.9.5</span><span class="l">          imagePullPolicy: IfNotPresent</span><span class="l">          env:</span><span class="l">            - {name: KONG_DATABASE, value: &quot;off&quot;}</span><span class="l">            - {name: KONG_DECLARATIVE_CONFIG, value: /kong/kong.yml}</span><span class="l">            - {name: KONG_STATUS_LISTEN, value: &quot;0.0.0.0:8100&quot;}</span><span class="l">            - {name: KONG_ADMIN_LISTEN, value: &quot;off&quot;}</span><span class="l">          ports:</span><span class="l">            - containerPort: 8000</span><span class="l">            - containerPort: 8100</span><span class="l">          readinessProbe:</span><span class="l">            httpGet: {path: /status/ready, port: 8100}</span><span class="l">            periodSeconds: 2</span><span class="l">          volumeMounts:</span><span class="l">            - {name: config, mountPath: /kong, readOnly: true}</span><span class="l">      volumes:</span><span class="l">        - name: config</span><span class="l">          secret:</span><span class="l">            secretName: gateway-config      # kong.yml, with the keys, lives in a Secret</span><span class="l">---</span><span class="l">apiVersion: v1</span><span class="l">kind: Service</span><span class="l">metadata:</span><span class="l">  name: gateway</span><span class="l">spec:</span><span class="l">  type: NodePort</span><span class="l">  selector: {app: gateway}</span><span class="l">  ports:</span><span class="l">    - name: proxy</span><span class="l">      port: 8000</span><span class="l">      nodePort: 30000                       # kind.yml maps this to port 8000 on the VM</span><span class="l">    - name: status</span><span class="l">      port: 8100</span></code></pre></div><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 1</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>source keys.env
+<span class="p">$ </span>envsubst &lt; gateway/kong.template.yml &gt; gateway/kong.yml
+<span class="p">$ </span>kubectl create secret generic gateway-config --from-file=kong.yml=gateway/kong.yml
+<span class="p">$ </span>kubectl apply -f k8s/gateway.yml
+<span class="p">$ </span>kubectl rollout status deployment/gateway
+<span class="p">$ </span>kubectl get pods,svc</code></pre><pre class="out"><code>secret/gateway-config created
+deployment.apps/gateway created
+service/gateway created
+deployment &quot;gateway&quot; successfully rolled out
+NAME                               READY   STATUS    RESTARTS   AGE
+pod/fraud-server-d87f8f65f-5vd4x   1/1     Running   0          10s
+pod/fraud-server-d87f8f65f-vh9fb   1/1     Running   0          21s
+pod/gateway-b664c59cf-gghvw        1/1     Running   0          3s
+NAME                   TYPE        CLUSTER-IP      PORT(S)
+service/fraud-server   ClusterIP   10.96.113.157   8080/TCP
+service/gateway        NodePort    10.96.2.182     8000:30000/TCP,8100:31516/TCP</code></pre></div><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 2 · source keys.env first</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>python client.py
+<span class="p">$ </span>curl -s -o /dev/null -w &quot;no key: %{http_code}\n&quot; -X POST localhost:8000/fraud/infer -d &#x27;{}&#x27;</code></pre><pre class="out"><code>model version 2
+  Priya buys groceries         score 0.00   approve
+  Card used at 2 a.m. abroad   score 0.99   REVIEW
+no key: 401</code></pre></div>
+<ul class="pts"><li><b>The same Lab 5 config works unchanged:</b> <code>http://fraud-server:8080</code> is now the Kubernetes Service name.</li><li><b>Same <code>client.py</code>, same port 8000:</b> callers cannot tell that everything moved into a cluster.</li><li><b>A Secret is not encryption:</b> it is base64, readable by anyone allowed to read Secrets. Real clusters restrict that and use a secrets manager.</li></ul><div class="deep"><h4>In production</h4><ul><li><b>Who can read Secrets?</b> Anyone with that permission sees the keys. Limit it with RBAC, and prefer a vault with External Secrets.</li></ul></div><label class="check"><input type="checkbox" data-s="gateway"><span><b>Checkpoint:</b> <code>client.py</code> scores both payments; a call with no key gets 401.</span></label></div></section><section id="scale"><div class="sh"><div class="badge">7</div><div><div class="kick">Step 7</div><h2>Scale to 3 copies</h2></div></div><p class="goal">More traffic expected? One command.</p><div class="one"><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 1</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>kubectl scale deployment/fraud-server --replicas=3
+<span class="p">$ </span>kubectl rollout status deployment/fraud-server
+<span class="p">$ </span>kubectl get pods -l app=fraud-server</code></pre><pre class="out"><code>deployment.apps/fraud-server scaled
+Waiting for deployment &quot;fraud-server&quot; rollout to finish: 2 of 3 updated replicas are available...
+deployment &quot;fraud-server&quot; successfully rolled out
+NAME                           READY   STATUS    RESTARTS   AGE
+fraud-server-d87f8f65f-5vd4x   1/1     Running   0          25s
+fraud-server-d87f8f65f-6qkd6   1/1     Running   0          3s
+fraud-server-d87f8f65f-vh9fb   1/1     Running   0          36s</code></pre></div>
+<ul class="pts"><li><b>The Service picks up the new pod by itself</b> once it is ready: the gateway config did not change.</li><li><b>Automatic scaling</b> (a HorizontalPodAutoscaler on CPU or requests per second) needs a metrics add-on; the idea is the same command, run by the cluster.</li><li><b><code>kubectl scale</code> vs the file:</b> the file still says 2. In a real team you change the file and apply it, so the file stays the truth.</li></ul><label class="check"><input type="checkbox" data-s="scale"><span><b>Checkpoint:</b> Three pods, all <code>1/1 Running</code>.</span></label></div></section><section id="rollout"><div class="sh"><div class="badge">8</div><div><div class="kick">Step 8</div><h2>Rolling update to image 1.1, then roll back</h2></div></div><p class="goal">Watch traffic in one terminal while you change the image in the other. Create <code>version_check.py</code>:</p><div class="one"><div class="term file"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">version_check.py · Python · 25 lines</span><button type="button" class="ex">Expand</button><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="l">&quot;&quot;&quot;Lab 6: during a rolling update, call the gateway for 40 s and show, second by second, which model version answered.&quot;&quot;&quot;</span><span class="l">import collections, http.client, json, os, time</span><span class="l"> </span><span class="l">body = json.dumps({&quot;inputs&quot;: [{&quot;name&quot;: &quot;features&quot;, &quot;shape&quot;: [1, 6], &quot;datatype&quot;: &quot;FP32&quot;,</span><span class="l">                               &quot;data&quot;: [4.681, 2100, 1, 2, 3, 0]}]})</span><span class="l">headers = {&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;apikey&quot;: os.environ[&quot;CHECKOUT_KEY&quot;]}</span><span class="l"> </span><span class="l">def ask():</span><span class="l">    try:</span><span class="l">        conn = http.client.HTTPConnection(&quot;localhost&quot;, 8000, timeout=2)</span><span class="l">        conn.request(&quot;POST&quot;, &quot;/fraud/infer&quot;, body, headers)</span><span class="l">        r = conn.getresponse()</span><span class="l">        return &quot;v&quot; + json.loads(r.read())[&quot;model_version&quot;] if r.status == 200 else f&quot;HTTP {r.status}&quot;</span><span class="l">    except OSError:</span><span class="l">        return &quot;failed&quot;</span><span class="l"> </span><span class="l">start, failed = time.time(), 0</span><span class="l">for second in range(40):</span><span class="l">    seen = collections.Counter()</span><span class="l">    while time.time() - start &lt; second + 1:          # about 10 calls per second</span><span class="l">        seen[ask()] += 1</span><span class="l">        time.sleep(0.1)</span><span class="l">    failed += sum(n for k, n in seen.items() if not k.startswith(&quot;v&quot;))</span><span class="l">    print(f&quot;{second:3d} s   &quot; + &quot;   &quot;.join(f&quot;{k}: {n:2d}&quot; for k, n in sorted(seen.items())))</span><span class="l">print(f&quot;failed calls in 40 s: {failed}&quot;)</span></code></pre></div><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 2 · start this first</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>python version_check.py</code></pre><pre class="out"><code>  0 s   v2:  6
+  1 s   v2:  9
+  ...
+  7 s   v2: 10
+  8 s   v2:  7   v3:  1
+  9 s   v2:  9
+ ...
+ 12 s   v2:  7   v3:  2
+ 13 s   v2:  8   v3:  1
+ 14 s   v2:  6   v3:  3
+ 15 s   v2:  2   v3:  6
+ 16 s   v2:  5   v3:  5
+ 17 s   v3:  7
+ 18 s   v3:  9
+ ...
+failed calls in 40 s: 0</code></pre></div><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 1 · while Terminal 2 runs</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>kubectl set image deployment/fraud-server model-server=nbank-fraud-server:1.1
+<span class="p">$ </span>kubectl rollout status deployment/fraud-server</code></pre><pre class="out"><code>deployment.apps/fraud-server image updated
+Waiting for deployment &quot;fraud-server&quot; rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment &quot;fraud-server&quot; rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment &quot;fraud-server&quot; rollout to finish: 1 old replicas are pending termination...
+deployment &quot;fraud-server&quot; successfully rolled out</code></pre></div><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 1 · run version_check.py again first: v3 → v2, failed calls 0</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>kubectl rollout undo deployment/fraud-server
+<span class="p">$ </span>kubectl rollout status deployment/fraud-server</code></pre><pre class="out"><code>Warning: resource deployments/fraud-server was previously managed with &#x27;kubectl apply&#x27;. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, ...
+deployment.apps/fraud-server rolled back
+deployment &quot;fraud-server&quot; successfully rolled out</code></pre></div>
+<ul class="pts"><li><b>For about 8 seconds both versions answered</b>: new pods joined as they became ready, old ones left after.</li><li><b>0 failed calls</b> in both directions, thanks to the readiness probe and the <code>preStop</code> pause.</li><li><b>The warning is a real lesson:</b> the cluster now differs from <code>k8s/fraud-server.yml</code>. In a team you fix the file and apply it, so the file stays the truth.</li><li><b>Lab 5's canary vs this:</b> the canary held 10% for as long as we wanted; a rolling update moves all the way in seconds. Banks use both: canary to decide, rolling update to finish.</li></ul><div class="deep"><h4>In production</h4><ul><li><b>Without the preStop pause</b> the trainer's first rollback lost 1 call and stalled 2 s: the gateway still had a connection to a pod that was stopping.</li><li><b>Record why each revision exists:</b> <code>kubectl annotate deployment/fraud-server kubernetes.io/change-cause="image 1.1: INT8 model"</code> fills <code>rollout history</code>.</li></ul></div><label class="check"><input type="checkbox" data-s="rollout"><span><b>Checkpoint:</b> The timeline moves from v2 to v3 with 0 failed calls, and back after <code>undo</code>.</span></label></div></section><section id="latency"><div class="sh"><div class="badge">9</div><div><div class="kick">Step 9</div><h2>Where does the time go?</h2></div></div><p class="goal">Run Lab 5's <code>bench.py</code> again, then find out which hop the slow calls spend their time in. Create <code>where_time_goes.py</code>:</p><div class="one"><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 2 · trainer&#x27;s Mac</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>python bench.py</code></pre><pre class="out"><code>one prediction through the gateway, 2,000 times:
+  p50 (typical)         1.11 ms
+  p99 (slowest 1%)     58.28 ms
+  per second             153 requests, one at a time
+  errors                   0</code></pre></div><div class="term file"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">where_time_goes.py · Python · 24 lines</span><button type="button" class="ex">Expand</button><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="l">&quot;&quot;&quot;Lab 6: 1,000 calls; for the slow ones (over 20 ms), was the time spent in the gateway or in the model server?&quot;&quot;&quot;</span><span class="l">import http.client, json, os, time</span><span class="l"> </span><span class="l">body = json.dumps({&quot;inputs&quot;: [{&quot;name&quot;: &quot;features&quot;, &quot;shape&quot;: [1, 6], &quot;datatype&quot;: &quot;FP32&quot;,</span><span class="l">                               &quot;data&quot;: [4.681, 2100, 1, 2, 3, 0]}]})</span><span class="l">headers = {&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;apikey&quot;: os.environ[&quot;CHECKOUT_KEY&quot;]}</span><span class="l">conn = http.client.HTTPConnection(&quot;localhost&quot;, 8000)</span><span class="l"> </span><span class="l">slow = []</span><span class="l">for _ in range(1_000):</span><span class="l">    t = time.perf_counter()</span><span class="l">    conn.request(&quot;POST&quot;, &quot;/fraud/infer&quot;, body, headers)</span><span class="l">    r = conn.getresponse()</span><span class="l">    r.read()</span><span class="l">    total = (time.perf_counter() - t) * 1000</span><span class="l">    if total &gt; 20:                                   # Kong reports both parts, in ms, on every reply</span><span class="l">        slow.append((total, int(r.getheader(&quot;X-Kong-Proxy-Latency&quot;)), int(r.getheader(&quot;X-Kong-Upstream-Latency&quot;))))</span><span class="l"> </span><span class="l">print(f&quot;slow calls (over 20 ms): {len(slow)} of 1,000&quot;)</span><span class="l">if slow:</span><span class="l">    n = len(slow)</span><span class="l">    print(f&quot;  average total            {sum(s[0] for s in slow) / n:6.1f} ms&quot;)</span><span class="l">    print(f&quot;  of which in the gateway  {sum(s[1] for s in slow) / n:6.1f} ms&quot;)</span><span class="l">    print(f&quot;  of which in model server {sum(s[2] for s in slow) / n:6.1f} ms&quot;)</span></code></pre></div><div class="term"><div class="bar"><div class="dots"><span></span><span></span><span></span></div><span class="lab">Terminal 2 · trainer&#x27;s Mac</span><button type="button" class="cp">Copy</button></div><pre class="code"><code><span class="p">$ </span>python where_time_goes.py</code></pre><pre class="out"><code>slow calls (over 20 ms): 67 of 1,000
+  average total              77.6 ms
+  of which in the gateway     0.1 ms
+  of which in model server   76.8 ms</code></pre></div>
+<div class="note warn"><b class="t">Why so slow on the trainer's Mac?</b><div>the model server image is x86; the Mac runs it emulated inside the cluster node. On your x86 VM it runs natively: expect numbers close to Lab 5.</div></div>
+<ul class="pts"><li><b>The method is the lesson:</b> Kong stamps every reply with time spent in the gateway and time spent upstream. Here the answer was clear: the model server, not the gateway.</li><li><b>Next places to look</b> when upstream is slow: CPU limits (throttling), too few copies, a cold pod just started.</li></ul><div class="deep"><h4>In production</h4><ul><li><b>Measure per hop before tuning:</b> gateway time, upstream time, and the network in between. Guessing wastes days.</li></ul></div><label class="check"><input type="checkbox" data-s="latency"><span><b>Checkpoint:</b> You recorded p50/p99 and which hop the slow calls spend their time in.</span></label></div></section><section id="limits2"><div class="sh"><div class="badge">10</div><div><div class="kick">Step 10</div><h2>What this cluster still does not do</h2></div></div><p class="goal">This is a practice cluster. A bank's adds these.</p><div class="one"><table><thead><tr><th>Missing here</th><th>Why it matters</th><th>Typical answer</th></tr></thead><tbody><tr><td>Several nodes</td><td>one node dies → everything stops</td><td>3+ nodes across zones; pods spread out</td></tr><tr><td>HTTPS and a real address</td><td>port 8000 over HTTP is fine only on a lab VM</td><td>an Ingress / Gateway API controller with managed certificates</td></tr><tr><td>Image registry</td><td>we copied images by hand</td><td>private registry, scanned and signed images</td></tr><tr><td>Dashboards and alerts</td><td>metrics exist, nobody watches them</td><td>Prometheus + Grafana, alerts on errors and p99</td></tr><tr><td>Automatic scaling</td><td>we scaled by hand</td><td>HorizontalPodAutoscaler on CPU or requests per second</td></tr><tr><td>Changes through review</td><td>we typed <code>kubectl</code> commands</td><td>GitOps: the YAML in Git, a tool (Argo CD, Flux) applies it</td></tr></tbody></table><div class="note ok"><b class="t">Clean up when done</b><div><code>kind delete cluster --name nbank</code> removes the whole cluster in seconds; your images and files stay.</div></div></div></section><section id="bank"><div class="sh"><div class="badge c">◆</div><div><div class="kick">In a real bank</div><h2>Kubernetes in a real bank</h2></div></div><p class="goal">The same objects you used today, with more around them.</p><div class="one"><table><thead><tr><th>In this lab</th><th>At NBank</th><th>What to watch</th></tr></thead><tbody><tr><td>kind, one node</td><td>Managed cluster (EKS, AKS, OpenShift), several nodes and zones</td><td>Node health, pods pending for lack of space</td></tr><tr><td><code>kubectl apply</code> by hand</td><td>GitOps: merge a pull request, the cluster follows</td><td>Drift between Git and the cluster</td></tr><tr><td>Secret from <code>keys.env</code></td><td>External secrets from a vault, rotated</td><td>Secret age, who can read Secrets</td></tr><tr><td><code>kubectl scale</code></td><td>Autoscaling with sensible limits</td><td>CPU throttling, pods restarting (OOMKilled)</td></tr><tr><td><code>rollout undo</code> when you notice</td><td>Automated rollback on alerts during a rollout</td><td>Error rate and p99 per version during rollouts</td></tr></tbody></table></div></section><section id="help"><div class="sh"><div class="badge c">?</div><div><div class="kick">Help</div><h2>Troubleshooting</h2></div></div><p class="goal">Most problems are one of these.</p><div class="one"><table><thead><tr><th>Symptom</th><th>Fix</th></tr></thead><tbody><tr><td><code>ErrImagePull</code> / <code>ImagePullBackOff</code></td><td>The image is not inside the cluster: redo Step 3; check the name and tag; keep <code>imagePullPolicy: IfNotPresent</code>.</td></tr><tr><td>Pod <code>0/1</code> for a long time</td><td><code>kubectl describe pod &lt;name&gt;</code>: look at Events for probe failures; <code>kubectl logs &lt;name&gt;</code>.</td></tr><tr><td><code>CrashLoopBackOff</code></td><td><code>kubectl logs &lt;name&gt; --previous</code> shows why the last run died.</td></tr><tr><td><code>OOMKilled</code></td><td>The memory limit is too low: raise <code>limits.memory</code> and apply again.</td></tr><tr><td><code>localhost:8000</code> refused</td><td>Port 8000 is mapped at cluster creation: check <code>kind.yml</code>, and that the gateway Service uses node port 30000.</td></tr><tr><td>401 with the right key</td><td>The Secret was made before <code>source keys.env</code>: delete it, recreate it, then <code>kubectl rollout restart deployment/gateway</code>.</td></tr><tr><td><code>port is already allocated</code> on create</td><td>Lab 3/5 still holds port 8000: stop it, <code>kind delete cluster --name nbank</code>, create again.</td></tr></tbody></table></div></section><section id="wrap"><div class="sh"><div class="badge c">✓</div><div><div class="kick">Wrap-up</div><h2>The whole journey</h2></div></div><p class="goal">From a CSV file to a model running on Kubernetes, behind a gateway.</p><div class="one"><div class="tree">nbank-fraud/
+├── kind.yml               the cluster
+├── k8s/
+│   ├── fraud-server.yml    Deployment + Service: 2–3 model servers
+│   └── gateway.yml         Deployment + Service: Kong on port 8000
+├── gateway/kong.template.yml   unchanged from Lab 5
+├── keys.env               secret · never commit
+├── version_check.py  where_time_goes.py
+└── (Labs 1–5 files)</div><table><thead><tr><th>Lab</th><th>You built</th><th>One-line lesson</th></tr></thead><tbody><tr><td>1</td><td>the fraud model, v1 and v2</td><td>accuracy lies; recall and a fingerprinted dataset don't</td></tr><tr><td>2</td><td>a scoring script</td><td>a model is a file plus the code that prepares its input</td></tr><tr><td>3</td><td>a FastAPI service</td><td>an API needs validation, health and metrics</td></tr><tr><td>4</td><td>a model server in Docker</td><td>bring the model, not the code; versions live side by side</td></tr><tr><td>5</td><td>a gateway</td><td>keys, limits and canaries belong in front</td></tr><tr><td>6</td><td>a Kubernetes deployment</td><td>declare what should run; the cluster keeps it that way</td></tr></tbody></table><details><summary>Deployment vs Service: what does each do?</summary><p>The Deployment keeps N pods of an image running. The Service gives them one name and spreads traffic over the ready ones.</p></details><details><summary>Readiness vs liveness probe?</summary><p>Readiness: may this pod get traffic yet? Liveness: is it stuck, should it be restarted?</p></details><details><summary>Why were there 0 failed calls during the rolling update?</summary><p>New pods got traffic only once ready, and old pods kept serving 5 s (preStop) while they were removed.</p></details><details><summary>How do you roll back a bad image?</summary><p>kubectl rollout undo deployment/fraud-server, or apply the previous YAML from Git.</p></details></div></section><footer>NBank, Priya and all data in these labs are fictional and synthetic.</footer></main>
+<div id="pbar"><button id="pprev" title="Previous (←)">‹</button><span id="pn"></span><button id="pnext" title="Next (→)">›</button><button id="pexit" title="Exit (Esc)">✕</button></div>
+<script>
+const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}};
+document.querySelectorAll('.term').forEach(t=>{const b=t.querySelector('button.cp');if(!b)return;b.onclick=async()=>{
+  const pre=t.querySelector('pre.code').cloneNode(true);pre.querySelectorAll('.p').forEach(p=>p.remove());
+  const ls=[...pre.querySelectorAll('.l')];
+  await copy(ls.length?ls.map(l=>l.textContent.replace(/^ $/,'')).join('\n'):pre.textContent);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)};
+  const x=t.querySelector('button.ex');if(x)x.onclick=()=>{t.classList.toggle('open');x.textContent=t.classList.contains('open')?'Collapse':'Expand'}});
+let s=+(localStorage.getItem('lab-scale')||1);const set=()=>{document.documentElement.style.setProperty('--scale',s);localStorage.setItem('lab-scale',s)};set();
+document.getElementById('zp').onclick=()=>{s=Math.min(1.4,+(s+.1).toFixed(1));set()};
+document.getElementById('zm').onclick=()=>{s=Math.max(.8,+(s-.1).toFixed(1));set()};
+const key='lab-checks-'+document.body.dataset.lab,box=[...document.querySelectorAll('.check input')];
+let st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const secs=[...document.querySelectorAll('main section')],H=document.documentElement;let cur=0;
+const show=i=>{cur=Math.max(0,Math.min(secs.length-1,i));secs.forEach((x,k)=>x.classList.toggle('cur',k===cur));
+  document.getElementById('pn').textContent=(cur+1)+' / '+secs.length;history.replaceState(null,'','#present-'+secs[cur].id);window.scrollTo(0,0)};
+const enter=()=>{const h=location.hash.replace('#present-','').replace('#','');let i=secs.findIndex(x=>x.id===h);
+  if(i<0)i=Math.max(0,secs.findIndex(x=>x.getBoundingClientRect().bottom>90));H.classList.add('present');show(i)};
+const leave=()=>{H.classList.remove('present');history.replaceState(null,'','#'+secs[cur].id);secs[cur].scrollIntoView()};
+document.getElementById('pres').onclick=enter;
+document.getElementById('pprev').onclick=()=>show(cur-1);document.getElementById('pnext').onclick=()=>show(cur+1);document.getElementById('pexit').onclick=leave;
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+  const on=H.classList.contains('present');
+  if(e.key==='p'||e.key==='P'){on?leave():enter();e.preventDefault()}
+  else if(on&&(e.key==='ArrowRight'||e.key==='PageDown')){show(cur+1);e.preventDefault()}
+  else if(on&&(e.key==='ArrowLeft'||e.key==='PageUp')){show(cur-1);e.preventDefault()}
+  else if(on&&e.key==='Home'){show(0);e.preventDefault()}else if(on&&e.key==='End'){show(secs.length-1);e.preventDefault()}
+  else if(on&&e.key==='Escape'){leave()}});
+if(location.hash.startsWith('#present'))enter();
+const save=()=>{const n=box.filter(b=>b.checked).length;
+  document.getElementById('pg').textContent=n+' / '+box.length+' done';
+  box.forEach(b=>{const a=document.querySelector('.toc a[data-s="'+b.dataset.s+'"]');if(a)a.classList.toggle('done',b.checked)});
+  localStorage.setItem(key,JSON.stringify(box.map(b=>b.checked)))};
+box.forEach((b,i)=>{b.checked=!!st[i];b.onchange=save});save();
+</script></body></html>
