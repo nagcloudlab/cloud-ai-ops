@@ -14,7 +14,7 @@ Clone this repository, then open each lab's `index.html` in a browser.
 
 | Lab | Model | What you do |
 |---|---|---|
-| [Lab 0](labs/ai-for-ops/lab-0-run-llms) | LLM | Five examples on your own VM with Ollama: no memory, memory, no facts, RAG, an agent |
+| [Lab 0](labs/ai-for-ops) | LLM | Five examples on your own VM with Ollama: no memory, memory, no facts, RAG, an agent |
 
 ### Model serving
 
