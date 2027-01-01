@@ -1,8 +1,5 @@
-# Only learner materials go to this repository.
-# Everything else in this folder (trainer/: decks, engine, notes) stays local.
-/*
-!/.gitignore
-!/README.md
-!/learner/
-
 .DS_Store
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
