@@ -148,15 +148,16 @@ print(f"Check  : is the debit card {debit['card_id']} really blocked?  {'YES' if
 # ---------------------------------------------------------------------------
 # Task 2: a QUESTION. The agent decides on its own to use the RAG tool.
 # ---------------------------------------------------------------------------
+# Uncomment the next line to run it.
 # run_agent("How much money can I transfer per day from my savings account?")
 
 print("""
 What to notice
-  • Task 2 (a question) works: the agent chose the search_policy tool by itself.
-    RAG became one of its tools. One tool call is easy.
-  • Task 1 (an action) needs a plan: get_cards to find the debit card, THEN block_card.
+  • Blocking the card (an action) needs a plan: get_cards to find the debit card, THEN block_card.
     Look at the steps and at the Check line. Did the small model really block the card?
     It may call block_card with an empty id, or say "done" without doing it.
+  • Now try a question: uncomment the run_agent line under Task 2. The agent picks
+    the search_policy tool by itself. RAG became one of its tools. One call is easy.
   • The agent's reply is not proof. Check the system it acted on (here, the card system;
     in real life, logs and audit trails).
   • Choosing a model for an agent: test candidates on YOUR task, several times, and

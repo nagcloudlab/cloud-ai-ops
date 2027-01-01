@@ -1,4 +1,4 @@
-# Day 4 · Generative AI with a local LLM (Ollama + LangChain)
+# Lab 0 · Five LLM examples (Ollama + LangChain, all local)
 #
 # 1. Ollama must be running, with these models pulled once:
 #      ollama pull llama3.2           # chat and agent model, examples 1–5 (~2 GB)

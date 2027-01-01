@@ -8,7 +8,15 @@
 
 ## Labs
 
-Clone this repository, then open each lab's `index.html` in a browser.
+On your Ubuntu VM (4 CPU, 16 GB RAM, no GPU needed), get everything once:
+
+```bash
+git clone https://github.com/nagcloudlab/cloud-ai-ops.git
+```
+
+Then open each lab's `index.html` in a browser and follow it step by step. Already cloned? Run `git pull` inside `cloud-ai-ops`.
+
+Do the labs in order. Labs 1 to 4 share one project folder, `nbank-fraud`, which you create next to `cloud-ai-ops`.
 
 ### AI for Ops
 

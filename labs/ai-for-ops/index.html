@@ -33,11 +33,6 @@ h1{font-size:3.1rem;line-height:1.05;margin:12px 0 16px;letter-spacing:-.035em}
 .wrap{max-width:1680px;margin:auto;padding:34px 28px 80px}
 .glance{display:flex;flex-wrap:wrap;gap:10px 34px;margin:6px 0 20px;font-size:.86rem}
 .glance b{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-right:8px}
-.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.toc a{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 14px 5px 6px;text-decoration:none;color:var(--ink);font-size:.7rem}
-.toc a i{font-style:normal;min-width:26px;height:26px;padding:0 4px;border-radius:999px;background:var(--pale);color:var(--navy);display:grid;place-items:center;font-size:.6rem;font-weight:800}
-.toc a.done i{background:var(--okbg);color:var(--ok)}
-.toc a:hover{border-color:var(--navy)}
 #pg{font-size:.66rem;color:var(--muted);white-space:nowrap}
 .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;align-items:start;margin-top:6px}
 .two .r .term:first-child{margin-top:0}
@@ -145,7 +140,7 @@ footer{text-align:center;color:var(--muted);font-size:.68rem;padding:0 0 40px}
 html.present .rail{display:none}
 @media print{.rail,.labmenu{display:none}.hero .in,.wrap{padding-right:28px}}
 @media(max-width:1200px){.two{grid-template-columns:1fr;gap:10px}}
-@media(max-width:760px){section{padding:26px 22px}h1{font-size:2.3rem}.cols{grid-template-columns:1fr}.brand{display:none}}
+@media(max-width:760px){.wrap{padding-left:12px;padding-right:12px}section{padding:22px 16px}table{display:block;overflow-x:auto}.fig{padding:14px;overflow-x:auto}section *{min-width:0}section code{overflow-wrap:anywhere;white-space:pre-wrap}.fig svg{min-width:560px}h2{font-size:1.35rem;overflow-wrap:anywhere}.top .in{padding:0 12px;gap:8px}#pres{display:none}h1{font-size:2.3rem}.cols{grid-template-columns:1fr}.brand{display:none}}
 @media print{.top,.term .bar button,.size{display:none}section{break-inside:avoid-page;box-shadow:none}.term.file pre.code{max-height:none}}
 </style></head>
 <body data-lab="0-Warm-up">
@@ -250,7 +245,6 @@ document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagNam
 if(location.hash.startsWith('#present'))enter();
 const save=()=>{const n=box.filter(b=>b.checked).length;
   document.getElementById('pg').textContent=n+' / '+box.length+' done';
-  box.forEach(b=>{const a=document.querySelector('.toc a[data-s="'+b.dataset.s+'"]');if(a)a.classList.toggle('done',b.checked)});
   localStorage.setItem(key,JSON.stringify(box.map(b=>b.checked)))};
 box.forEach((b,i)=>{b.checked=!!st[i];b.onchange=save});save();
 </script></body></html>

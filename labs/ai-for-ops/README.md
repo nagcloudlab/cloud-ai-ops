@@ -99,7 +99,7 @@ On a 4-CPU machine, each example takes under a minute.
 | 2 | Now it remembers. "tokens read" grows on every turn |
 | 3 | No real limits or fees. It may invent a phone number or website that looks real |
 | 4 | Exact answers: ₹25,000 a day, ₹500 per international transfer. With section TL-04 removed, "I don't know" |
-| 5 | The question (transfer limit) is answered with ₹25,000. The action (block the card) usually goes wrong: read the steps and the **Check** line |
+| 5 | The action (block the card) usually goes wrong: read the steps and the **Check** line. Then uncomment the last `run_agent(...)` line: the question (transfer limit) is answered with ₹25,000 |
 
 Answers can differ a little between runs and machines. The point of each example stays the same.
 
@@ -144,7 +144,7 @@ What this teaches:
 | `model "..." not found` | Download it: `ollama pull <model name>` |
 | `ModuleNotFoundError: No module named 'langchain_ollama'` | The environment is not active. Run `source .venv/bin/activate`, then `pip install -r requirements.txt` |
 | `NotOpenSSLWarning` printed at the start | Harmless. To hide it, run `python -W ignore <file>` |
-| Example 5 does not block the card | Expected with a small model. That is the lesson: see the next section |
+| Example 5 does not block the card | Expected with a small model. That is the lesson: see [Choosing a model for agents](#choosing-a-model-for-agents) |
 
 ---
 
