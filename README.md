@@ -5,6 +5,7 @@
 | Topic | Slides |
 |---|---|
 | The AI world, for Ops and Infra engineers | [ai-for-ops.pdf](slides/ai-for-ops.pdf) |
+| Model serving: from model to production | [model-serving.pdf](slides/model-serving.pdf) |
 
 ## Labs
 
